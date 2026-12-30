@@ -45,6 +45,8 @@ $('unclear').onclick=()=>{if(!gone)return;const now=$('story').value.trim()?{tex
 setText(store.get('draft')||FIRST)
 // A link like /?story=51#make opens that starter story. A story that somebody wrote is only replaced after a yes.
 {const u=new URL(location),q=u.searchParams.get('story'),i=q?STARTERS.findIndex(x=>x[1]?.startsWith(q+' ')):-1;if(q){u.searchParams.delete('story');history.replaceState(null,'',u)}if(i>=0){$('starter').value=i;$('starter').onchange({target:$('starter')})}}
+// A story from ChatGPT can be opened with ?script= followed by the encoded full SpiritReels script.
+{const u=new URL(location),script=u.searchParams.get('script');if(script){u.searchParams.delete('script');history.replaceState(null,'',u);setText(script);store.set('mine',true);store.set('draft',full());$('starter').selectedIndex=-1;$('saved').textContent='Story imported from ChatGPT';}}
 mine=setupRecorder({text:full,chosen:()=>$('teller').value==='mine',changed(){store.set('effect',$('myeffect').value)}});$('myeffect').value=store.get('effect')||'none';if(!$('myeffect').value)$('myeffect').value='none';$('teller').addEventListener('change',()=>{mine.refresh();if($('teller').value==='mine')$('mybox').scrollIntoView({block:'center',behavior:'smooth'})})
 // ---- limit (kept in this browser, so it is a gentle limit and not a lock)
 const used=()=>(store.get('made')||[]).filter(t=>Date.now()-t<HOURS*36e5),room=()=>!VIDEOS||used().length<VIDEOS
